@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4 - 2026-12-08
+
+- Centered the enlarged set timer and two-minute countdown, with the countdown
+  faint until started.
+- Aligned the local clock, team timeouts, set timer, and app icons in the top row.
+- Split the rally strip into red and blue rows and marked the first point of
+  each serving rotation.
+
 ## 1.0.3 - 2026-11-24
 
 - Added a save icon to download set scores, timing, first server, and the event
