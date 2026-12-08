@@ -41,7 +41,9 @@ Help and reset dialogs retain opaque backgrounds for readability.
   ball is half-sized. Both return to their original sizes on reset.
 - A transparent horizontal rally strip at the bottom shows points in scoring
   order, with red on the top row and blue on the bottom. Each square shows that
-  team's score, with the rotation number above the first point of each rotation.
+  team's score, with a rotation number above the top row at the first point of
+  each team's scoring run. Each team starts at 1 and advances when it scores
+  after the other team, wrapping from 6 to 1.
   Scroll it to see earlier rallies. There is no visible rally-strip heading;
   its accessible name remains available.
 - The **two-minute countdown** is centered just below the set timer. Both use
@@ -98,6 +100,8 @@ undo that team's latest uncorrected point and recalculate current rotations
 from remaining points; earlier timeline snapshots remain unchanged. The first
 server cannot change after scoring starts, even if all points are corrected.
 The rally strip removes corrected points and recalculates each team's remaining scores.
+Its scoring-run rotation numbers are independent of the serving rotations in
+Statistics, so a team's first point is always marked 1.
 
 The timeline records set starts, points, corrections, timeout calls, wins, and
 reopened sets. Opening Statistics does not pause timers. A confirmed **New set**
@@ -315,8 +319,8 @@ To check the page after changes, open [index.html](index.html) directly and veri
     cancelling reset preserves statistics while confirming clears them.
 15. Select either volleyball before scoring and check the selection is locked
     once scoring starts. Check the rally strip shows each scoring team's running
-    score in the red or blue row, shows rotation numbers at the start of each
-    rotation, and updates after points and corrections.
+    score in the red or blue row, shows each team's scoring-run rotation above
+    the top row, and updates after points and corrections.
 16. After a win, check the recap chart follows both scores, including corrections;
     reopening the set hides the recap until the next win.
 17. Save a finished set and check the `.log` filename uses its local start date
