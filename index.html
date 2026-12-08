@@ -249,7 +249,7 @@
     #rallies li {
       display: grid;
       flex: none;
-      grid-template-rows: 12px 26px 12px 26px;
+      grid-template-rows: 12px 26px 26px;
       width: 28px;
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
@@ -484,7 +484,9 @@
         Select the icon again or press Escape to leave full-screen mode.</li>
       <li><strong>Statistics (#):</strong> View the current set timeline. The rally strip
         shows active points in order in red and blue rows, numbered by that team's score.
-        Rotation numbers appear above the first point in each serving rotation.
+        Rotation numbers appear above the top row at the first point of each team's
+        scoring run. Each team starts at 1 and advances when it scores after the
+        other team, wrapping from 6 to 1.
         Choose the first server with
         the volleyball above either score, in Statistics, or at the first point.
         Both teams start in rotation 1; the team gaining
@@ -654,30 +656,31 @@
     function renderRallies() {
       const activePoints = points.filter(point => !point.corrected);
       const teamScores = [0, 0];
-      const teamRotations = [1, 1];
-      let serving = firstServer;
+      const teamRotations = [0, 0];
+      let previousTeam = null;
       rallies.replaceChildren(...activePoints.map((point, index) => {
         const rally = document.createElement('li');
-        const newRotation = serving !== point.team || teamScores[point.team] === 0;
-        if (serving !== point.team) {
+        const newRotation = previousTeam !== point.team;
+        if (newRotation) {
           teamRotations[point.team] = teamRotations[point.team] % 6 + 1;
-          serving = point.team;
         }
+        previousTeam = point.team;
         const score = ++teamScores[point.team];
         const rotation = teamRotations[point.team];
         const label = `Rally ${index + 1}: ${teams[point.team]} point, score ${score}, rotation ${rotation}`;
+        const marker = document.createElement('span');
+        marker.className = 'rotation';
+        if (newRotation) marker.textContent = String(rotation);
+        marker.setAttribute('aria-hidden', 'true');
+        rally.append(marker);
         for (let side = 0; side < 2; side++) {
-          const marker = document.createElement('span');
           const square = document.createElement('span');
-          marker.className = 'rotation';
           if (side === point.team) {
-            if (newRotation) marker.textContent = String(rotation);
             square.className = side === 0 ? 'red' : 'blue';
             square.textContent = String(score);
           }
-          marker.setAttribute('aria-hidden', 'true');
           square.setAttribute('aria-hidden', 'true');
-          rally.append(marker, square);
+          rally.append(square);
         }
         rally.setAttribute('aria-label', label);
         rally.title = label;
