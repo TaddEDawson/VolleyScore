@@ -28,7 +28,7 @@
 
     .top-row {
       display: grid;
-      grid-template-columns: 20% 14% 32% 14% 20%;
+      grid-template-columns: repeat(5, 20%);
       align-items: center;
       height: var(--clock-row);
       pointer-events: auto;
@@ -249,13 +249,14 @@
     #rallies li {
       display: grid;
       flex: none;
-      grid-template-rows: 12px 26px 26px;
+      grid-template-rows: 20px 26px 26px;
       width: 28px;
       font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
     }
     #rallies li span { display: grid; place-items: center; }
     #rallies .rotation { font-size: 0.65rem; line-height: 1; }
+    #rallies .rotation:not(:empty), #rallies .rally-score { border: 1px solid currentColor; }
 
     .score {
       position: absolute;
@@ -273,8 +274,11 @@
       align-items: center;
     }
 
+    .red-timeouts { justify-content: flex-end; }
+    .blue-timeouts { justify-content: flex-start; }
+
     .timeout {
-      flex: 1;
+      flex: 0 1 56px;
       min-width: 0;
       height: var(--clock-row);
       padding: 0.1rem;
@@ -355,14 +359,14 @@
   <header>
     <div class="top-row">
     <time id="clock" aria-label="Local time"></time>
-    <div class="timeouts" role="group" aria-label="Red timeouts">
+    <div class="timeouts red-timeouts" role="group" aria-label="Red timeouts">
       <button class="timeout" type="button" aria-label="Red timeout 1"></button>
       <button class="timeout" type="button" aria-label="Red timeout 2"></button>
     </div>
     <button class="set-clock" type="button" aria-label="Start set timer" title="Start set timer">
       <span id="set-duration" role="timer" aria-label="Set duration"><span id="set-minutes">0</span><span>:</span><span id="set-seconds">00</span></span>
     </button>
-    <div class="timeouts" role="group" aria-label="Blue timeouts">
+    <div class="timeouts blue-timeouts" role="group" aria-label="Blue timeouts">
       <button class="timeout" type="button" aria-label="Blue timeout 1"></button>
       <button class="timeout" type="button" aria-label="Blue timeout 2"></button>
     </div>
@@ -453,7 +457,7 @@
       <h2 id="help-title" tabindex="-1" autofocus>VolleyScore Help</h2>
       <form method="dialog"><button type="submit">Close</button></form>
     </div>
-    <p>Version 1.0.4</p>
+    <p>Version 1.0.6</p>
     <ul>
       <li><strong>Score:</strong> Tap the upper half of the red or blue side to add a point.
         Tap the lower half to subtract one. Scores cannot go below 00.</li>
@@ -464,7 +468,8 @@
         and resumes if a correction removes the win.</li>
       <li><strong>Timeouts:</strong> Each team has two 30-second timeouts per set.
         Only one timeout can run at a time; the set timer keeps running.
-        Select a stopwatch icon to start. Completed timeouts show the score
+        Select a stopwatch icon to start, and select it again to stop early.
+        Finished timeouts show the score
         when called, with the calling team's score first, and stay greyed out until a new set.</li>
       <li><strong>Countdown:</strong> Tap 2:00 to start a two-minute countdown before
         minute :58. It also starts automatically at :58 each hour, counting down
@@ -484,7 +489,7 @@
         Select the icon again or press Escape to leave full-screen mode.</li>
       <li><strong>Statistics (#):</strong> View the current set timeline. The rally strip
         shows active points in order in red and blue rows, numbered by that team's score.
-        Rotation numbers appear above the top row at the first point of each team's
+        Rotation numbers appear in separate cells above the top row at the first point of each team's
         scoring run. Each team starts at 1 and advances when it scores after the
         other team, wrapping from 6 to 1.
         Choose the first server with
@@ -676,7 +681,7 @@
         for (let side = 0; side < 2; side++) {
           const square = document.createElement('span');
           if (side === point.team) {
-            square.className = side === 0 ? 'red' : 'blue';
+            square.className = `rally-score ${side === 0 ? 'red' : 'blue'}`;
             square.textContent = String(score);
           }
           square.setAttribute('aria-hidden', 'true');
@@ -794,7 +799,7 @@
       const hoursMinutes = time => `${pad(time.getHours())}${pad(time.getMinutes())}`;
       const elapsed = setElapsed + (setRunningSince === null ? 0 : performance.now() - setRunningSince);
       const lines = [
-        'VolleyScore 1.0.4 — Set results',
+        'VolleyScore 1.0.6 — Set results',
         `Status: ${winner === -1 ? 'In progress' : `${teams[winner]} wins`}`,
         `Score (Red - Blue): ${scores.join(' - ')}`,
         `Start time: ${timeFormat.format(setStartedAt)}`,
@@ -821,21 +826,23 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
+    function finishTimeout() {
+      const index = activeTimeout.index;
+      timeoutUsed[index] = true;
+      activeTimeout = null;
+      timeoutAnnouncement.textContent = `${teams[Math.floor(index / 2)]} time out ${index % 2 + 1} finished.`;
+    }
+
     function updateTimeouts(now) {
-      if (activeTimeout !== null && now >= activeTimeout.endsAt) {
-        const index = activeTimeout.index;
-        timeoutUsed[index] = true;
-        activeTimeout = null;
-        timeoutAnnouncement.textContent = `${teams[Math.floor(index / 2)]} time out ${index % 2 + 1} finished.`;
-      }
+      if (activeTimeout !== null && now >= activeTimeout.endsAt) finishTimeout();
       timeoutButtons.forEach((button, index) => {
         const active = activeTimeout !== null && activeTimeout.index === index;
-        const blocked = activeTimeout !== null || timeoutUsed[index];
+        const blocked = (!active && activeTimeout !== null) || timeoutUsed[index];
         const state = active ? 'running' : timeoutUsed[index] ? 'used' : blocked ? 'blocked' : 'available';
         const name = `Time Out ${index % 2 + 1}`;
         const text = active ? formatDuration(Math.ceil((activeTimeout.endsAt - now) / 1000))
           : timeoutUsed[index] ? timeoutScores[index].join('-') : null;
-        const detail = active ? `${name} running, ${text}` : timeoutUsed[index] ? `${name} used, score ${text}, calling team first`
+        const detail = active ? `${name} running, ${text}, select to stop` : timeoutUsed[index] ? `${name} used, score ${text}, calling team first`
           : blocked ? `${name} unavailable while a timeout is running` : name;
         if (text !== null) {
           if (button.textContent !== text) {
@@ -855,6 +862,12 @@
       button.addEventListener('click', () => {
         const now = performance.now();
         updateTimeouts(now);
+        if (activeTimeout !== null && activeTimeout.index === index) {
+          finishTimeout();
+          updateTimeouts(now);
+          fitTimerText();
+          return;
+        }
         if (activeTimeout !== null || timeoutUsed[index]) return;
         const team = Math.floor(index / 2);
         timeoutScores[index] = [scores[team], scores[1 - team]];
@@ -862,6 +875,7 @@
         activeTimeout = { index, endsAt: now + 30_000 };
         timeoutAnnouncement.textContent = `${teams[Math.floor(index / 2)]} time out ${index % 2 + 1} started.`;
         updateTimeouts(now);
+        fitTimerText();
       });
     });
 
@@ -1105,16 +1119,14 @@
     });
     function fitTimerText() {
       const context = fitTimerText.context || (fitTimerText.context = document.createElement('canvas').getContext('2d'));
-      const smallItems = [
+      const items = [
         { element: clock, text: clock.textContent, width: clock.clientWidth - 8, height: clock.clientHeight - 8 },
         ...Array.from(timeoutButtons, button => ({
           element: button,
           text: button.querySelector('svg') ? '0:30' : button.textContent,
           width: button.clientWidth - 8,
           height: button.clientHeight - 8
-        }))
-      ];
-      const largeItems = [
+        })),
         { element: setClock, text: setDuration.textContent, width: setClock.clientWidth - 8, height: setClock.clientHeight - 8 },
         { element: countdown, text: countdown.textContent, width: countdown.clientWidth - 8, height: countdown.clientHeight - 8 }
       ];
@@ -1132,9 +1144,8 @@
         }
         return `${Math.max(1, size * 0.95)}px`;
       }
-      smallItems.forEach(item => { item.element.style.fontSize = fitSize([item], 52 / 1.25); });
-      const largeSize = fitSize(largeItems, 2 * 52 / 1.25);
-      largeItems.forEach(item => { item.element.style.fontSize = largeSize; });
+      const size = fitSize(items, 2 * 52 / 1.25);
+      items.forEach(item => { item.element.style.fontSize = size; });
     }
 
     function updateClocks() {
