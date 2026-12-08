@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.6 - 2026-12-08
+
+- Allow a running timeout to be stopped early by selecting it again, preserving
+  the score recorded when it was called.
+- Move the timeout controls closer to the set timer and use a consistent
+  responsive font size for all clocks and timers.
+- Add borders to rally scores and place rotation markers in separate cells.
+
 ## 1.0.4 - 2026-12-08
 
 - Centered the enlarged set timer and two-minute countdown, with the countdown

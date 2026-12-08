@@ -40,22 +40,23 @@ Help and reset dialogs retain opaque backgrounds for readability.
   server. After selection, its ball is 1.5 times its original size and the other
   ball is half-sized. Both return to their original sizes on reset.
 - A transparent horizontal rally strip at the bottom shows points in scoring
-  order, with red on the top row and blue on the bottom. Each square shows that
-  team's score, with a rotation number above the top row at the first point of
+  order, with red on the top row and blue on the bottom. Each bordered square shows that
+  team's score, with a rotation number in a separate cell above the top row at the first point of
   each team's scoring run. Each team starts at 1 and advances when it scores
   after the other team, wrapping from 6 to 1.
   Scroll it to see earlier rallies. There is no visible rally-strip heading;
   its accessible name remains available.
-- The **two-minute countdown** is centered just below the set timer. Both use
-  the same enlarged, responsive font size. The local time uses 24-hour
+- The **two-minute countdown** is centered just below the set timer. All clocks
+  and timers use the same responsive font size. The local time uses 24-hour
   `HH:MM:SS` format, and the set timer's colon stays centered as its duration grows.
-- Controls and dialogs have no borders. Keyboard focus remains visibly outlined.
+- Controls and dialogs have no borders. Rally scores and rotation markers have
+  borders; keyboard focus remains visibly outlined.
 - The countdown is dimmed while idle and brightens when started manually or
   automatically at `:58`. It stays bright when it displays **TIMES UP**.
 - Countdown guidance is available through its tooltip and accessible description
   rather than a visible line of instructions.
 - **Help**, shown as a question mark, opens a quick functionality synopsis and shows
-  the app version (**1.0.4**).
+  the app version (**1.0.6**).
 - **Statistics**, shown as `#`, opens the current set timeline.
 - **Full screen**, shown as diagonal arrows, is immediately to the left of Help.
 - A **WINNER** label appears above the winning side after the set ends. Its space
@@ -199,7 +200,8 @@ There is no manual pause button. This timer is independent of the countdown.
 
 Each side can use its two stopwatch buttons once per set. Selecting one
 starts a 30-second countdown on that button. Only one timeout can run at a time,
-and the set timer continues running. Once finished, the used button has grey
+and the set timer continues running. Select the running timeout again to stop
+it early. Whether stopped early or finished automatically, the used button has grey
 text and shows the score when the timeout was called, with the calling team's
 score first. For example, a blue timeout at red 10, blue 8 shows `8-10`.
 Both timeout icons are restored on **New set**.
@@ -304,13 +306,14 @@ To check the page after changes, open [index.html](index.html) directly and veri
    clears both scores, the winner, all timers, and used timeouts.
 8. Portrait and landscape layouts retain equally sized score panels without
    scrolling, and all controls work with keyboard focus.
-9. **Help** appears with the upper-right buttons, opens the synopsis with version `1.0.4`,
+9. **Help** appears with the upper-right buttons, opens the synopsis with version `1.0.6`,
    starts at the top, and closes without changing scores or stopping timers.
 10. Header controls fit in one row and timers retain readable text.
     Winner and countdown-completion status messages provide useful context
     without continuous timer announcements.
 11. Each side can start two timeouts per set; a running timeout blocks the
-    others, counts down for 30 seconds, then displays its saved score until reset.
+    others and can be stopped by selecting it again. It also finishes after
+    30 seconds. In either case it displays its saved score until reset.
 12. After a win, selecting **New set** shows the final score, start and end times,
     and duration before clearing the set.
 13. Choose a first server, award points to both sides, and check rotations in
@@ -319,8 +322,8 @@ To check the page after changes, open [index.html](index.html) directly and veri
     cancelling reset preserves statistics while confirming clears them.
 15. Select either volleyball before scoring and check the selection is locked
     once scoring starts. Check the rally strip shows each scoring team's running
-    score in the red or blue row, shows each team's scoring-run rotation above
-    the top row, and updates after points and corrections.
+    score in a bordered cell in the red or blue row, shows each team's scoring-run
+    rotation in its own cell above the top row, and updates after points and corrections.
 16. After a win, check the recap chart follows both scores, including corrections;
     reopening the set hides the recap until the next win.
 17. Save a finished set and check the `.log` filename uses its local start date
