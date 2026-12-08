@@ -27,38 +27,37 @@ the page displays a message; use the browser's own full-screen command instead.
 
 ## Screen layout
 
-The red and blue panels fill the screen. Controls retain touch targets of at
-least 44 by 44 CSS pixels, with transparent backgrounds over the panels. Help
-and reset dialogs retain opaque backgrounds for readability.
+The red and blue panels fill the screen. Controls have transparent backgrounds
+over the panels. On narrow screens, top-row controls shrink to fit on one row.
+Help and reset dialogs retain opaque backgrounds for readability.
 
 - **New set** (circular refresh arrows), **Save** (disk icon), **Full screen**,
   **Help**, and **Statistics** appear at
-  the upper right, below the clocks on narrower screens. The set-duration
-  control is at the top center without a visible label; select it to start it.
-- Each side has two stopwatch buttons above its score.
+  the upper right. The local time is left-aligned, each side's two stopwatch
+  buttons are in the same row, and the set-duration control is centered without
+  a visible label; select it to start it.
 - A volleyball button centered above each score selects that side as the first
   server. After selection, its ball is 1.5 times its original size and the other
   ball is half-sized. Both return to their original sizes on reset.
-- A transparent horizontal rally strip at the bottom shows the current set's
-  points in scoring order, red or blue for the scoring side, with each square
-  showing that team's score.
+- A transparent horizontal rally strip at the bottom shows points in scoring
+  order, with red on the top row and blue on the bottom. Each square shows that
+  team's score, with the rotation number above the first point of each rotation.
   Scroll it to see earlier rallies. There is no visible rally-strip heading;
   its accessible name remains available.
-- The **two-minute countdown** is centered just above the rally strip. The larger
-  **local time** appears at the top left in 24-hour `HH:MM:SS` format.
-- All timer and timeout text uses the same responsive font size. The set
-  timer's colon stays centered on the display as its duration grows.
+- The **two-minute countdown** is centered just below the set timer. Both use
+  the same enlarged, responsive font size. The local time uses 24-hour
+  `HH:MM:SS` format, and the set timer's colon stays centered as its duration grows.
 - Controls and dialogs have no borders. Keyboard focus remains visibly outlined.
 - The countdown is dimmed while idle and brightens when started manually or
   automatically at `:58`. It stays bright when it displays **TIMES UP**.
 - Countdown guidance is available through its tooltip and accessible description
   rather than a visible line of instructions.
 - **Help**, shown as a question mark, opens a quick functionality synopsis and shows
-  the app version (**1.0.3**).
+  the app version (**1.0.4**).
 - **Statistics**, shown as `#`, opens the current set timeline.
 - **Full screen**, shown as diagonal arrows, is immediately to the left of Help.
 - A **WINNER** label appears above the winning side after the set ends. Its space
-  is centered vertically between the timeout buttons and the score, and
+  is between the top row and the score, and
   horizontally above that side's score. Spacing is reserved so announcing or
   clearing a winner does not shift the controls or score panels.
 
@@ -301,9 +300,9 @@ To check the page after changes, open [index.html](index.html) directly and veri
    clears both scores, the winner, all timers, and used timeouts.
 8. Portrait and landscape layouts retain equally sized score panels without
    scrolling, and all controls work with keyboard focus.
-9. **Help** appears with the upper-right buttons, opens the synopsis with version `1.0.3`,
+9. **Help** appears with the upper-right buttons, opens the synopsis with version `1.0.4`,
    starts at the top, and closes without changing scores or stopping timers.
-10. Header controls retain readable text and 44-pixel minimum touch targets.
+10. Header controls fit in one row and timers retain readable text.
     Winner and countdown-completion status messages provide useful context
     without continuous timer announcements.
 11. Each side can start two timeouts per set; a running timeout blocks the
@@ -316,12 +315,13 @@ To check the page after changes, open [index.html](index.html) directly and veri
     cancelling reset preserves statistics while confirming clears them.
 15. Select either volleyball before scoring and check the selection is locked
     once scoring starts. Check the rally strip shows each scoring team's running
-    score and updates after points and corrections.
+    score in the red or blue row, shows rotation numbers at the start of each
+    rotation, and updates after points and corrections.
 16. After a win, check the recap chart follows both scores, including corrections;
     reopening the set hides the recap until the next win.
 17. Save a finished set and check the `.log` filename uses its local start date
     and start/end times, not the later download time. Check the score, duration,
     first server, corrections, and timeout entries match Statistics. Save an
     unfinished set and check it is marked in progress with the current save time.
-18. Check the transparent rally strip stays at the bottom below the countdown,
-    with no overlap between controls and scores in portrait and landscape.
+18. Check the countdown is centered below the set timer and the transparent
+    rally strip stays at the bottom, without overlapping controls or scores.
